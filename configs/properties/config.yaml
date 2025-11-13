@@ -1,0 +1,17 @@
+
+#максимальный радиус как процент
+RoutMaxProc: 45
+RoutMinProc: 15
+MaxLineWidth: 6
+NoiseIntensity: 0.2
+
+
+
+
+#параметры звезды
+#минимальное количество точек
+PointsMin: 5
+PointsMax: 12
+# отоношение максимального внутреннего радиусса ко внутреннему
+MaxInnerRatio: 0.7
+MinInnerRatio: 0.1
