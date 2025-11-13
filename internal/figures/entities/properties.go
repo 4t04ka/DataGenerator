@@ -33,7 +33,7 @@ type FigureProperties struct {
 	Points     int
 }
 
-//установка параметров фигур при определенных флагах
+// установка параметров фигур при определенных флагах
 func (target *FigureProperties) SetColorParams(dc *gg.Context) {
 	switch {
 	case target.FillEnable && target.StrokeEnable:
