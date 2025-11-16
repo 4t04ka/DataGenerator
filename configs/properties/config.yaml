@@ -3,15 +3,44 @@
 RoutMaxProc: 45
 RoutMinProc: 15
 MaxLineWidth: 6
-NoiseIntensity: 0.2
-
-
+NoiseIntensity: 0.8
 
 
 #параметры звезды
 #минимальное количество точек
 PointsMin: 5
-PointsMax: 12
+PointsMax: 8
 # отоношение максимального внутреннего радиусса ко внутреннему
 MaxInnerRatio: 0.7
 MinInnerRatio: 0.1
+
+#настройки шумов
+#для wrap
+warp_amplitude_ratiox: [0.01, 0.03]
+warp_amplitude_ratioy: [0.01, 0.03]
+warp_lambda_ratio: [0.35, 0.70]
+
+
+#для гаусса
+#для 256 пикс
+sigma_ratio_proc: [0.03, 0.05]
+#коэф масштабирования
+alpha_ratio_proc: [0.06, 0.14]
+
+
+scratches:
+  enabled: true
+  count_range: [8, 12]      # было [2,8] — поднимем плотность
+  length_px:   [15, 80]    # было [20,140] — чуть длиннее
+  width_px:    [0.5, 2]       # было [1,3] — тонкие линии теряются
+  alpha:       [0.08, 0.20] # было [0.12,0.35] — повыше прозрачность
+  kind: "mixed"
+  curvature:   [0.05, 0.5]  # старт не идеально прямой
+  wobble_amp_px: [0.5, 1.6]
+  wobble_freq: [3, 8]   # меньше «пилы»
+  blur_sigma_px: [0.4, 1.0] # было [0.6,1.8] — блюр «съедал» тонкие линии
+  blend: "over"             # оставляем, позже можно поиграть screen/multiply
+  ring_prob: 0.10
+  cluster_prob: 0.30
+  cluster_count: [2, 4]
+  edge_bias: 0.30

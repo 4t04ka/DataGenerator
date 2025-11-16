@@ -33,8 +33,8 @@ func main() {
 
 	sreenSize := mainConf.CanvasSize
 
-	if mainConf.DataType == "clean" {
-		outputDir := fmt.Sprintf("%s/%s", mainConf.OutputDir, mainConf.CleanDir)
+	if true {
+		outputDir := fmt.Sprintf("%s/%s", mainConf.OutputDir, mainConf.DataType)
 		col := mainConf.PlanForEachClass
 		classes := mainConf.Classes
 

@@ -1,39 +1,11 @@
 # === Конфиг генерации ===
-canvas_size: 128
+canvas_size: 512
 output_dir: "data"
-clean_dir: "clean"
+
 classes: ["circle", "triangle", "square", "star"]
 
 path_for_clean: "data/clean"
-plan_for_each_class: 8
-data_type: "clean"
+path_for_dirty: "data/dirty"
 
-#splits:
-#  train: 1000
-#  val: 200
-#  test_clean: 200
-#  test_noisy: 200  # пока не используется в Randomizer, но пригодится
-#
-#seed: 42
-#
-## доли от половины ширины холста: [min, max]
-#size_ratio: [0.3, 0.8]
-#
-## фон RGB (0..255)
-#background_color: [255, 255, 255]
-#
-## макс поворот (градусы)
-#max_rotation_deg: 30
-#
-## вероятность заливки
-#fill_probability: 0.7
-#
-## безопасный отступ от края (px)
-#margin_px: 2
-#
-## диапазон толщины линии (px)
-#line_width: [1, 3]
-#
-## параметры звезды (если используешь в Star)
-#star_inner_ratio: 0.45
-#star_points: 5
+plan_for_each_class: 5
+data_type: "dirty"

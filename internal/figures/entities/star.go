@@ -9,16 +9,6 @@ type Star struct {
 	FigureProperties
 }
 
-//func NewStar(points int, innerRatio float64) *Star {
-//	if points < 3 {
-//		points = 3
-//	}
-//	if innerRatio <= 0 || innerRatio >= 1 {
-//		innerRatio = 0.5
-//	}
-//	return &Star{points: points, innerRatio: innerRatio}
-//}
-
 func (target *Star) Props() *FigureProperties {
 	return &target.FigureProperties
 }
@@ -33,7 +23,7 @@ func (target *Star) Draw(dc *gg.Context) {
 	Rout := target.ROut
 	Rin := target.ROut * target.InnerRatio
 
-	// Стартовая ориентация «лучом вверх» и общий поворот фигуры
+	// Стартовая ориентация и общий поворот фигуры
 	start := -math.Pi/2 + target.Angle
 	step := math.Pi / float64(target.Points) // шаг между внешней и внутренней вершинами
 

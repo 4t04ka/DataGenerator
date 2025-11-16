@@ -10,9 +10,9 @@ type DataConfig struct {
 	OutputDir        string   `yaml:"output_dir"`
 	Classes          []string `yaml:"classes"`
 	PathForClean     string   `yaml:"path_for_clean"`
+	PathForDirty     string   `yaml:"path_for_dirty"`
 	PlanForEachClass int      `yaml:"plan_for_each_class"`
 	DataType         string   `yaml:"data_type"`
-	CleanDir         string   `yaml:"clean_dir"`
 }
 
 func (target *DataConfig) LoadConfig(path string) error {

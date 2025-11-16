@@ -53,8 +53,33 @@ func (target *FigureProperties) SetColorParams(dc *gg.Context) {
 }
 
 func GenerateColorParams(rng *rand.Rand) [4]float64 {
-	return [4]float64{rng.Float64(), rng.Float64(), rng.Float64(), rng.Float64()}
+	return [4]float64{rng.Float64(), rng.Float64(), rng.Float64(), 1}
 
+}
+
+func randColorWithContrast(base [4]float64, rng *rand.Rand) [4]float64 {
+	const minLumDiff = 0.35
+	const minRgbDist = 0.70
+
+	luminance := func(c [4]float64) float64 {
+		return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]
+	}
+	baseLum := luminance(base)
+
+	for i := 0; i < 256; i++ {
+		c := [4]float64{rng.Float64(), rng.Float64(), rng.Float64(), 1}
+		lum := luminance(c)
+		if math.Abs(lum-baseLum) < minLumDiff {
+			continue
+		}
+		dr, dg, db := c[0]-base[0], c[1]-base[1], c[2]-base[2]
+		if math.Sqrt(dr*dr+dg*dg+db*db) < minRgbDist {
+			continue
+		}
+		return c
+	}
+	// fallback — если вдруг не нашли
+	return [4]float64{1 - base[0], 1 - base[1], 1 - base[2], 1}
 }
 
 func (target *FigureProperties) RandomProperties(rng *rand.Rand, cfg *cnf.Config, cfgd *cnfd.DataConfig) {
@@ -68,25 +93,8 @@ func (target *FigureProperties) RandomProperties(rng *rand.Rand, cfg *cnf.Config
 	target.ROut =
 		cfg.RoutMinProc*size/100 + rng.Float64()*(cfg.RoutMaxProc-cfg.RoutMinProc)*size/100
 
-	//установка параметров заливки фигуры
-	target.FigureColor.StrokeColor = GenerateColorParams(rng)
-	target.FigureColor.FillColor = GenerateColorParams(rng)
-
-	//Установка цвета фона
-	target.BackgroundColor.Color = GenerateColorParams(rng)
-
-	//проверка на полную прорачность
-	if target.FigureColor.StrokeColor[3] == 0 {
-		target.FigureColor.StrokeColor[3] = 0.1
-	}
-
 	// установка толщины контура
 	target.LineWidth = rng.Float64() * cfg.MaxLineWidth
-
-	//проверка на толщину линии при прозрачной заливке
-	if target.FigureColor.FillColor[3] == 0 && target.LineWidth == 0 {
-		target.LineWidth = 0.1
-	}
 
 	// установка параметров заливки фона и цвета контура
 	target.FillEnable = false
@@ -97,6 +105,27 @@ func (target *FigureProperties) RandomProperties(rng *rand.Rand, cfg *cnf.Config
 	target.StrokeEnable = false
 	if zn := rng.Float64(); zn >= 0.5 {
 		target.StrokeEnable = true
+	}
+
+	//Установка цвета фона
+	target.BackgroundColor.Color = GenerateColorParams(rng)
+
+	//установка параметров заливки фигуры
+	target.FigureColor.FillColor = randColorWithContrast(target.BackgroundColor.Color, rng)
+	target.FigureColor.StrokeColor = randColorWithContrast(target.FigureColor.FillColor, rng)
+
+	//установка цветом при отсутствии контура
+	if !target.StrokeEnable {
+		target.FillEnable = true
+		target.FigureColor.FillColor = randColorWithContrast(target.BackgroundColor.Color, rng)
+	} else {
+		target.FigureColor.StrokeColor = randColorWithContrast(target.BackgroundColor.Color, rng)
+
+	}
+
+	// минимальная видимая толщина, если контур включен
+	if target.StrokeEnable && target.LineWidth < 1.0 {
+		target.LineWidth = 2.0
 	}
 
 	//установка позиции фигуры

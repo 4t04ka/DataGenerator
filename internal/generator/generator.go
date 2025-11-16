@@ -4,8 +4,13 @@ import (
 	cnfd "DataGenerator/configs/dataset"
 	cnf "DataGenerator/configs/properties"
 	"DataGenerator/internal/figures/interface"
+	"DataGenerator/internal/generator/effects/scratches"
+	"DataGenerator/internal/generator/effects/warp"
 	"fmt"
 	"github.com/fogleman/gg"
+	"image"
+	"image/draw"
+	"image/png"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -27,7 +32,7 @@ func NewGenerator(className string) (*Generator, error) {
 	return &Generator{figure: ctor()}, nil
 }
 
-func saveImage(dc *gg.Context, outDir, baseName string) error {
+func saveImage(img image.Image, outDir, baseName string) error {
 	//создаём папку, если её нет
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
@@ -35,9 +40,15 @@ func saveImage(dc *gg.Context, outDir, baseName string) error {
 
 	//собираем полный путь
 	outPath := filepath.Join(outDir, fmt.Sprintf("%s.png", baseName))
-	fmt.Printf(outPath)
 
-	return dc.SavePNG(outPath)
+	f, err := os.Create(outPath)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	// кодируем PNG
+	return png.Encode(f, img)
 }
 
 func (g *Generator) Made(dc *gg.Context, rng *rand.Rand, propConf *cnf.Config, dataConf *cnfd.DataConfig, name, outDir string) error {
@@ -75,8 +86,29 @@ func (g *Generator) Made(dc *gg.Context, rng *rand.Rand, propConf *cnf.Config, d
 	if p.StrokeEnable {
 		p.StrokeColor[3] = clamp(p.StrokeColor[3])
 	}
-
 	g.figure.Draw(dc)
 
-	return saveImage(dc, outDir, name)
+	base := dc.Image() // image.Image
+
+	if dataConf.DataType == "dirty" {
+
+		img := base
+
+		// 1) Накладываем царапины на базовое изображение
+		b := img.Bounds()
+		scr := image.NewNRGBA(b)
+		draw.Draw(scr, b, img, b.Min, draw.Src)
+
+		mask := scratches.RenderScratchesMaskFromConfig(b.Dx(), b.Dy(), rng, propConf)
+		light := rng.Float64() < 0.7
+		scratches.ApplyScratchesOver(scr, mask, light)
+
+		// 2) Теперь искажаем уже поврежденную картинку
+		img = warp.SinusoidalWarp(scr, rng, propConf)
+		img = warp.ElasticDeformation(img, rng, propConf)
+
+		return saveImage(img, outDir, name)
+	}
+	return saveImage(base, outDir, name)
+
 }
