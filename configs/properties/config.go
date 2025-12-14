@@ -39,7 +39,15 @@ type Config struct {
 	SigmaRatioProc      [2]float64 `yaml:"sigma_ratio_proc"`
 	AlphaRatioProc      [2]float64 `yaml:"alpha_ratio_proc"`
 
-	Scratches ScratchCfg `yaml:"scratches"`
+	Scratches  ScratchCfg `yaml:"scratches"`
+	MotionBlur struct {
+		Enabled  bool       `yaml:"enabled"`
+		Prob     float64    `yaml:"prob"`      // 0..1 – вероятность применить
+		Length   [2]int     `yaml:"length_px"` // [min,max] длина размытия в пикселях (рекомендуемо 6..24)
+		Angle    [2]float64 `yaml:"angle_deg"` // диапазон угла в градусах, напр. [-20, 20]
+		Centered bool       `yaml:"centered"`  // true = симметрично вокруг пикселя (естественнее)
+		Jitter   bool       `yaml:"jitter"`    // небольшой случайный дрожащий шаг, чтобы убрать полосатость
+	} `yaml:"motion_blur"`
 }
 
 func (target *Config) LoadConfig(path string) error {

@@ -15,77 +15,88 @@ import (
 
 // Публичная точка входа: строим маску царапин из уже существующего Config
 func RenderScratchesMaskFromConfig(w, h int, rng *rand.Rand, cfg *prop.Config) *image.RGBA {
+	s := cfg.Scratches
+	if !s.Enabled {
+		return image.NewRGBA(image.Rect(0, 0, w, h))
+	}
+
 	mask := image.NewRGBA(image.Rect(0, 0, w, h))
-	draw.Draw(mask, mask.Bounds(), &image.Uniform{color.NRGBA{0, 0, 0, 0}}, image.Point{}, draw.Src)
+	draw.Draw(mask, mask.Bounds(),
+		&image.Uniform{color.NRGBA{0, 0, 0, 0}},
+		image.Point{}, draw.Src)
 
 	dc := gg.NewContextForRGBA(mask)
 
-	ni := clamp01(cfg.NoiseIntensity)
-
-	// 1) Более реалистичное количество
-	countMin := 2 + int(5*ni)
-	countMax := countMin + 4
+	// 1 — количество
+	countMin := s.CountRange[0]
+	countMax := s.CountRange[1]
+	if countMax < countMin {
+		countMax = countMin
+	}
 	n := rng.Intn(countMax-countMin+1) + countMin
 
-	minDim := float64(min(w, h))
+	// 2 — длина
+	lenMin := s.LengthPx[0]
+	lenMax := s.LengthPx[1]
 
-	// 2) Длина — короче, но разнообразная
-	lenMin := 0.06 * minDim
-	lenMax := 0.65 * minDim
+	// 3 — ширина
+	widthMin := s.WidthPx[0]
+	widthMax := s.WidthPx[1]
 
-	// 3) Толщина — тонкие линии по умолчанию
-	widthMin := 1.0
-	widthMax := 2.0
+	// 4 — прозрачность
+	alphaMin := s.Alpha[0]
+	alphaMax := s.Alpha[1]
 
-	// 4) Прозрачность — минимальная, чтобы были едва видимые
-	alphaMin := 0.20
-	alphaMax := 0.50
+	// 5 — кривизна
+	curvMin := s.Curvature[0]
+	curvMax := s.Curvature[1]
 
-	// лёгкий blur без размывания
-	blurSigma := 0.15
+	// 6 — дрожание линии
+	wobAmpMin := s.WobbleAmpPx[0]
+	wobAmpMax := s.WobbleAmpPx[1]
 
+	wobFreqMin := s.WobbleFreq[0]
+	wobFreqMax := s.WobbleFreq[1]
+
+	// 7 — bias к краю
+	edgeBias := s.EdgeBias
+
+	// 8 — блюр маски
+	blurMin := s.BlurSigmaPx[0]
+	blurMax := s.BlurSigmaPx[1]
+	blurSigma := lerp(blurMin, blurMax, rng.Float64())
+
+	// --- РИСОВАНИЕ ЛИНИЙ ---
 	for i := 0; i < n; i++ {
 		L := lerp(lenMin, lenMax, rng.Float64())
 		wid := lerp(widthMin, widthMax, rng.Float64())
 		a := lerp(alphaMin, alphaMax, rng.Float64())
 
-		// более “ломаный” характер
-		curv := lerp(0.0, 0.35, rng.Float64())
-		wobAmp := lerp(0.4, 1.2, rng.Float64())
-		wobFreq := lerp(3.0, 8.0, rng.Float64())
+		curv := lerp(curvMin, curvMax, rng.Float64())
+		wobAmp := lerp(wobAmpMin, wobAmpMax, rng.Float64())
+		wobFreq := lerp(wobFreqMin, wobFreqMax, rng.Float64())
 
-		x0, y0 := randomStart(w, h, 0.3, rng)
+		x0, y0 := randomStart(w, h, edgeBias, rng)
 		path := randomPolyline(x0, y0, L, curv, wobAmp, wobFreq, rng)
 
-		dc.Push()
 		dc.SetRGBA(1, 1, 1, a)
+		dc.SetLineWidth(wid)
 		dc.SetLineCapRound()
 		dc.SetLineJoinRound()
-		dc.SetLineWidth(wid)
+
 		dc.NewSubPath()
 		dc.MoveTo(path[0].X, path[0].Y)
 		for k := 1; k < len(path); k++ {
 			dc.LineTo(path[k].X, path[k].Y)
 		}
 		dc.Stroke()
-		dc.Pop()
 	}
 
-	// 5) добавляем микроцарапины (почти как шум)
-	microN := n * 2
-	for i := 0; i < microN; i++ {
-		x := rng.Float64() * float64(w)
-		y := rng.Float64() * float64(h)
-		a := lerp(0.05, 0.12, rng.Float64())
-
-		dc.SetRGBA(1, 1, 1, a)
-		dc.DrawCircle(x, y, rng.Float64()*0.6+0.2)
-		dc.Fill()
-	}
-
-	if blurSigma > 0 {
+	// soft blur
+	if blurSigma > 0.01 {
 		mask = gaussianBlurRGBA(mask, blurSigma)
 	}
+
 	return mask
 }
 

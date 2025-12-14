@@ -53,9 +53,4 @@ func main() {
 		}
 
 	}
-
-	//dc.DrawCircle(500, 500, 400)
-	//dc.SetRGB(0, 0, 0)
-	//dc.Fill()
-	//dc.SavePNG("out.png")
 }

@@ -4,6 +4,7 @@ import (
 	cnfd "DataGenerator/configs/dataset"
 	cnf "DataGenerator/configs/properties"
 	"DataGenerator/internal/figures/interface"
+	"DataGenerator/internal/generator/effects/motionBlur"
 	"DataGenerator/internal/generator/effects/scratches"
 	"DataGenerator/internal/generator/effects/warp"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 type NewRandomFigure struct {
@@ -52,6 +54,12 @@ func saveImage(img image.Image, outDir, baseName string) error {
 }
 
 func (g *Generator) Made(dc *gg.Context, rng *rand.Rand, propConf *cnf.Config, dataConf *cnfd.DataConfig, name, outDir string) error {
+
+	t := time.Now().Nanosecond()
+	defer func() {
+		fmt.Println(time.Now().Nanosecond() - t)
+	}()
+
 	p := g.figure.Props()
 	p.RandomProperties(rng, propConf, dataConf)
 
@@ -94,20 +102,32 @@ func (g *Generator) Made(dc *gg.Context, rng *rand.Rand, propConf *cnf.Config, d
 
 		img := base
 
-		// 1) Накладываем царапины на базовое изображение
 		b := img.Bounds()
 		scr := image.NewNRGBA(b)
 		draw.Draw(scr, b, img, b.Min, draw.Src)
 
-		mask := scratches.RenderScratchesMaskFromConfig(b.Dx(), b.Dy(), rng, propConf)
-		light := rng.Float64() < 0.7
-		scratches.ApplyScratchesOver(scr, mask, light)
-
-		// 2) Теперь искажаем уже поврежденную картинку
 		img = warp.SinusoidalWarp(scr, rng, propConf)
 		img = warp.ElasticDeformation(img, rng, propConf)
 
+		//blur
+		img = motionblur.MotionBlurRandom(img, rng, 5, 15, 0, 180)
+		out := image.NewNRGBA(img.Bounds())
+		draw.Draw(out, out.Bounds(), img, img.Bounds().Min, draw.Src)
+
+		// 3) Маска царапин и наложение на out
+		mask := scratches.RenderScratchesMaskFromConfig(out.Bounds().Dx(), out.Bounds().Dy(), rng, propConf)
+		light := rng.Float64() < 0.7
+		scratches.ApplyScratchesOver(out, mask, light)
+
+		// 4) вернуть/сохранить именно out
+		img = out
+
+		//pixelation
+		//pix := pixelation.Pixel(img, propConf, rng)
+		//img = pix
+
 		return saveImage(img, outDir, name)
+
 	}
 	return saveImage(base, outDir, name)
 

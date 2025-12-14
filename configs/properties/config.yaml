@@ -30,9 +30,9 @@ alpha_ratio_proc: [0.06, 0.14]
 
 scratches:
   enabled: true
-  count_range: [8, 12]      # было [2,8] — поднимем плотность
-  length_px:   [15, 80]    # было [20,140] — чуть длиннее
-  width_px:    [0.5, 2]       # было [1,3] — тонкие линии теряются
+  count_range: [40, 60]     # было [2,8] — поднимем плотность
+  length_px:   [12, 70]   # было [20,140] — чуть длиннее
+  width_px:    [0.5, 1.6]      # было [1,3] — тонкие линии теряются
   alpha:       [0.08, 0.20] # было [0.12,0.35] — повыше прозрачность
   kind: "mixed"
   curvature:   [0.05, 0.5]  # старт не идеально прямой
@@ -41,6 +41,15 @@ scratches:
   blur_sigma_px: [0.4, 1.0] # было [0.6,1.8] — блюр «съедал» тонкие линии
   blend: "over"             # оставляем, позже можно поиграть screen/multiply
   ring_prob: 0.10
-  cluster_prob: 0.30
-  cluster_count: [2, 4]
+  cluster_prob: 0.45
+  cluster_count: [3, 7]
   edge_bias: 0.30
+
+
+motion_blur:
+  enabled: true
+  prob: 0.5
+  length_px: [8, 18]
+  angle_deg: [-25, 25]
+  centered: true
+  jitter: true
