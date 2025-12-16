@@ -7,5 +7,5 @@ classes: ["circle", "triangle", "square", "star"]
 path_for_clean: "data/clean"
 path_for_dirty: "data/dirty"
 
-plan_for_each_class: 800
-data_type: "clean"
+plan_for_each_class: 3
+data_type: "dirty"

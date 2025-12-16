@@ -4,7 +4,7 @@ import (
 	cnfd "DataGenerator/configs/dataset"
 	cnf "DataGenerator/configs/properties"
 	"DataGenerator/internal/figures/interface"
-	"DataGenerator/internal/generator/effects/motionBlur"
+	motionblur "DataGenerator/internal/generator/effects/motionBlur"
 	"DataGenerator/internal/generator/effects/scratches"
 	"DataGenerator/internal/generator/effects/warp"
 	"fmt"

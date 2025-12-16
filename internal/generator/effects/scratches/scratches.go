@@ -13,7 +13,7 @@ import (
 	"math/rand"
 )
 
-// Публичная точка входа: строим маску царапин из уже существующего Config
+// строим маску царапин из уже существующего Config
 func RenderScratchesMaskFromConfig(w, h int, rng *rand.Rand, cfg *prop.Config) *image.RGBA {
 	s := cfg.Scratches
 	if !s.Enabled {
@@ -66,7 +66,7 @@ func RenderScratchesMaskFromConfig(w, h int, rng *rand.Rand, cfg *prop.Config) *
 	blurMax := s.BlurSigmaPx[1]
 	blurSigma := lerp(blurMin, blurMax, rng.Float64())
 
-	// --- РИСОВАНИЕ ЛИНИЙ ---
+	// рисование линий
 	for i := 0; i < n; i++ {
 		L := lerp(lenMin, lenMax, rng.Float64())
 		wid := lerp(widthMin, widthMax, rng.Float64())
@@ -100,7 +100,7 @@ func RenderScratchesMaskFromConfig(w, h int, rng *rand.Rand, cfg *prop.Config) *
 	return mask
 }
 
-// Применение маски к изображению (простое "over")
+// Применение маски к изображению
 func ApplyScratchesOver(dst *image.NRGBA, mask *image.RGBA, light bool) {
 	w, h := dst.Bounds().Dx(), dst.Bounds().Dy()
 
@@ -138,7 +138,7 @@ func ApplyScratchesOver(dst *image.NRGBA, mask *image.RGBA, light bool) {
 	}
 }
 
-// ---------- Хелперы ----------
+// Хелперы
 
 type pt struct{ X, Y float64 }
 

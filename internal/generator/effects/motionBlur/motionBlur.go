@@ -8,7 +8,7 @@ import (
 	"math/rand"
 )
 
-// Bilinear sampling (NRGBA in/out).
+// Bilinear sampling
 func sampleBilinear(img image.Image, fx, fy float64) color.NRGBA {
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()
@@ -68,9 +68,9 @@ func sampleBilinear(img image.Image, fx, fy float64) color.NRGBA {
 }
 
 // MotionBlur усредняет выборки вдоль линии заданной длины и угла.
-// lengthPx — количество пикселей в следе (эффективная длина).
+// lengthPx — количество пикселей в следе.
 // angleDeg — угол в градусах (0° — вправо, 90° — вниз).
-// If lengthPx < 2 → вернёт копию без изменения.
+// If lengthPx < 2 - вернёт копию без изменения.
 func MotionBlur(src image.Image, lengthPx int, angleDeg float64) *image.NRGBA {
 	if lengthPx < 2 {
 		// безопасная копия
@@ -88,12 +88,10 @@ func MotionBlur(src image.Image, lengthPx int, angleDeg float64) *image.NRGBA {
 	ux := math.Cos(theta) // единичный вектор
 	uy := math.Sin(theta)
 
-	// семплируем по t ∈ [-0.5, 0.5] * (lengthPx-1)
-	// шаг равномерный, веса — треугольные (больше центр, мягче края)
 	n := lengthPx
 	if n%2 == 0 {
 		n++
-	} // нечётное число выборок приятнее смотрится
+	}
 	if n < 3 {
 		n = 3
 	}
